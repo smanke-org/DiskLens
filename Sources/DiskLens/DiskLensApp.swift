@@ -133,12 +133,13 @@ struct MenuBarPanel: View {
             Text("\(Format.bytes(free)) available of \(Format.bytes(total))").foregroundStyle(.secondary)
             Divider()
             Button("Open DiskLens") {
+                AppPresence.willShowWindow()
                 openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)
             }
             Button("DiskLens Help") { HelpWindow.shared.show() }
             Button("Settings…") { SettingsWindow.shared.show() }
-            Button("About DiskLens") { NSApp.activate(ignoringOtherApps: true); AppInfo.showAbout() }
+            Button("About DiskLens") { AppPresence.willShowWindow(); NSApp.activate(ignoringOtherApps: true); AppInfo.showAbout() }
             Button("Our other apps…") { if let url = URL(string: "https://stevemanke.com/") { NSWorkspace.shared.open(url) } }
             Button("Quit DiskLens") { NSApp.terminate(nil) }
         }
@@ -179,6 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var onURL: ((URL) -> Void)?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppPresence.followWindows()
         #if DEBUG
         // A test run of the agent CLI (APP_STORE): its own saved scans and settings, and the
         // agent socket. Nothing else starts: no sync, updater, ToolHUD menu or menu bar item.
@@ -270,6 +272,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// bring DiskLens forward; the second also scans your home folder.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls where url.scheme == "disklens" {
+            AppPresence.willShowWindow()
             NSApp.activate(ignoringOtherApps: true)
             Self.onURL?(url)
         }

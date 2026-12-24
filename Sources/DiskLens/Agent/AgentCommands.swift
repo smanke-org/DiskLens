@@ -267,6 +267,7 @@ enum AgentCommands {
                 revealed = tree.path(id)
             }
             if let window = mainWindow() {
+                AppPresence.willShowWindow()
                 NSApp.activate()
                 window.makeKeyAndOrderFront(nil)
             } else {
